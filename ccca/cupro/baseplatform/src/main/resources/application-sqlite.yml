@@ -1,0 +1,21 @@
+# SQLite数据库配置
+spring:
+  datasource:
+    url: jdbc:sqlite:D:/ccca/cupro/baseplatform/data/drone.db
+    driver-class-name: org.sqlite.JDBC
+    username: 
+    password: 
+    type: com.alibaba.druid.pool.DruidDataSource
+    
+    # Druid连接池配置
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 30000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false

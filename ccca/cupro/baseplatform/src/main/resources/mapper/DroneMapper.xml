@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 
+    MyBatis XML映射文件
+    
+    namespace: 必须与Mapper接口的全限定名一致
+    作用：实现DroneMapper接口中定义的复杂SQL方法
+-->
+<mapper namespace="com.md.basePlatform.repository.DroneMapper">
+    
+    <!--
+        分页查询无人机列表（动态SQL）
+        
+        id: 对应Mapper接口中的方法名
+        resultType: 返回结果的类型
+        
+        动态SQL说明：
+        - <if test="...">: 条件判断，只有条件为true时才拼接这段SQL
+        - LIKE '%' || #{query.model} || '%': SQLite的模糊查询语法
+        - ORDER BY create_time DESC: 按创建时间倒序排列（最新的在前）
+        - LIMIT #{query.size}: 限制返回条数
+        - OFFSET ((#{query.current} - 1) * #{query.size}): 跳过前面的记录，实现分页
+        
+        示例：
+        第1页，每页10条：LIMIT 10 OFFSET 0
+        第2页，每页10条：LIMIT 10 OFFSET 10
+        第3页，每页10条：LIMIT 10 OFFSET 20
+    -->
+    <select id="selectPage" resultType="com.md.basePlatform.domain.Drone">
+        SELECT * FROM sys_drone
+        WHERE deleted = 0  <!-- 只查询未删除的记录 -->
+        
+        <!-- 如果传入了型号关键字，按型号模糊查询 -->
+        <if test="query.model != null and query.model != ''">
+            AND model LIKE '%' || #{query.model} || '%'
+        </if>
+        
+        <!-- 如果传入了序列号关键字，按序列号模糊查询 -->
+        <if test="query.serialNumber != null and query.serialNumber != ''">
+            AND serial_number LIKE '%' || #{query.serialNumber} || '%'
+        </if>
+        
+        <!-- 如果传入了状态，按状态精确查询 -->
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        
+        <!-- 如果传入了制造商关键字，按制造商模糊查询 -->
+        <if test="query.manufacturer != null and query.manufacturer != ''">
+            AND manufacturer LIKE '%' || #{query.manufacturer} || '%'
+        </if>
+        
+        <!-- 按创建时间倒序排列，最新的记录在前面 -->
+        ORDER BY create_time DESC
+        <!-- 分页：LIMIT 每页条数 OFFSET 偏移量 -->
+        LIMIT #{query.size} OFFSET ((#{query.current} - 1) * #{query.size})
+    </select>
+    
+    <!--
+        查询符合条件的总记录数
+        
+        作用：配合分页查询，计算总页数
+        公式：总页数 = ceil(总记录数 / 每页条数)
+        
+        注意：这里的WHERE条件必须与selectPage保持一致
+    -->
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM sys_drone
+        WHERE deleted = 0
+        
+        <if test="query.model != null and query.model != ''">
+            AND model LIKE '%' || #{query.model} || '%'
+        </if>
+        <if test="query.serialNumber != null and query.serialNumber != ''">
+            AND serial_number LIKE '%' || #{query.serialNumber} || '%'
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.manufacturer != null and query.manufacturer != ''">
+            AND manufacturer LIKE '%' || #{query.manufacturer} || '%'
+        </if>
+    </select>
+    
+</mapper>

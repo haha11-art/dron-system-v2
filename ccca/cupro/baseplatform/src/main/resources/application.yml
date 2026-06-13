@@ -1,0 +1,28 @@
+# Spring Boot 公共配置
+server:
+  port: 8080  # 后端服务端
+
+spring:
+  profiles:
+    active: sqlite  # 默认使用SQLite，可切换为mysql
+  
+  application:
+    name: drone-management-system
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.md.basePlatform.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    use-generated-keys: true
+
+# 日志配置
+logging:
+  level:
+    com.md.basePlatform: INFO
+    com.md.basePlatform.interceptor: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  charset:
+    console: UTF-8
